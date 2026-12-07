@@ -31,10 +31,10 @@ NixOS management involves multiple machines. Commands that work on the NixOS hos
 
 **Setup A — NixOS local (everything on one machine)**
 ```
-NixOS machine: edit → nixos-rebuild switch (local)
+NixOS machine: edit → nixos-rebuild switch --flake .#host (local)
 ```
 - All commands run locally
-- `nixos-option`, `man configuration.nix`, `nixos-rebuild` — all local
+- `nix eval .#nixosConfigurations.<host>.config.<opt>`, `nixos-rebuild --flake` — all local
 
 ---
 
@@ -50,7 +50,7 @@ NixOS workstation (edit) → nixos-rebuild --target-host → NixOS server
 
 **Setup C — macOS → NixOS remote (Linux rebuilds locally)**
 ```
-macOS (edit .nix files) → push/rsync → NixOS Linux host → nixos-rebuild switch (local)
+macOS (edit .nix files) → push/rsync → NixOS Linux host → nixos-rebuild switch --flake .#host (local)
 ```
 - `nixos-rebuild` runs **on the Linux host** (SSH in, or via remote trigger)
 - Option verification: **SSH into Linux host** — macOS has no `nixos-option`
@@ -89,7 +89,7 @@ CI agent (GitHub Actions / GitLab CI) → deploy to NixOS server
 
 ### Verification availability by machine type
 
-| Machine | `nixos-option` | `nix eval nixpkgs#...` | `man configuration.nix` | `search.nixos.org` |
+| Machine | `nixos-option` | `nix eval .#nixosConfigurations...` | `man configuration.nix` | `search.nixos.org` |
 |---|---|---|---|---|
 | NixOS host | ✅ | ✅ | ✅ | ✅ |
 | macOS with Nix | ❌ | ✅ | ❌ | ✅ |
@@ -134,16 +134,16 @@ If the `mcp-nixos` MCP server ([utensils/mcp-nixos](https://github.com/utensils/
 
 **Fastest path (if available):** the `mcp-nixos` MCP server — see section above. Ask the user before using it.
 
-**Run on the NixOS host** (not macOS, not CI unless it runs NixOS):
+**Flake-native (any machine with Nix, run from the flake directory):**
 
 ```bash
-# Search available options interactively
+nix eval .#nixosConfigurations.myhostname.config.services.openssh.settings
+```
+
+**On the NixOS host** (not macOS, not CI unless it runs NixOS):
+
+```bash
 nixos-option services.openssh.settings
-
-# Evaluate option existence in current nixpkgs
-nix eval nixpkgs#nixosOptionsDoc --apply 'x: builtins.attrNames x' 2>/dev/null | grep -o '"[^"]*PasswordAuth[^"]*"'
-
-# Quickest: man page on the NixOS machine
 man configuration.nix | grep -A3 "PasswordAuthentication"
 ```
 
@@ -162,13 +162,13 @@ NixOS is **declarative and atomic**. Every change produces a new **generation**.
 
 Key workflow:
 1. Edit `.nix` files
-2. `git add` (in flakes — untracked files are invisible to Nix)
-3. `nixos-rebuild test` (activate without committing to bootloader)
-4. `nixos-rebuild switch` (set as default boot)
+2. `git add` (flakes ignore untracked files)
+3. `nixos-rebuild test --flake .#host` (activate without committing to bootloader)
+4. `nixos-rebuild switch --flake .#host` (set as default boot)
 
 ## Flakes vs Channels
 
-**Use flakes** for reproducibility. Channels are impure (machine-dependent lookup paths).
+**Always default to flakes** (`--flake .#host`, `nix eval .#…`, `nix build .#…`) for reproducibility. Channels are impure (machine-dependent lookup paths) — only use them for an existing channel-based setup the user hasn't asked to migrate.
 
 Enable flakes once:
 ```nix
@@ -185,6 +185,8 @@ nix.settings.experimental-features = [ "nix-command" "flakes" ];
 | `nixos-rebuild dry-activate` | Preview changes without applying |
 | `nixos-rebuild build` | Build only, creates `./result` |
 | `nixos-rebuild build-vm` | Build QEMU VM for local testing |
+
+Append `--flake .#hostname` to every command (omit only on legacy channel setups).
 
 Always test before switch — especially on remote servers:
 ```bash

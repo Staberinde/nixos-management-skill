@@ -15,7 +15,7 @@
 |---|---|---|
 | Install on bare metal | ISO | `system.build.isoImage` |
 | Test config locally | QEMU VM | `nixos-rebuild build-vm` |
-| Deploy to cloud (AWS, GCP) | VMDK/QCOW2/raw | `nixos-generate` or `build-image` |
+| Deploy to cloud (AWS, GCP) | VMDK/QCOW2/raw | `nixos-generate --flake` or `build-image` |
 | Pre-installed disk image | raw/qcow2 | `system.build.diskoImages` |
 | Minimal network installer | netboot | `system.build.netbootRamdisk` |
 
@@ -152,7 +152,7 @@ nix build .#disk-image
 ```bash
 nix run github:nix-community/nixos-generators -- \
   --format qcow2 \
-  --configuration ./configuration.nix
+  --flake .#myhostname      # preferred; --configuration ./configuration.nix is legacy
 
 # Available formats:
 # iso, qcow2, vmware, amazon, do (DigitalOcean), gce, azure, raw, install-iso

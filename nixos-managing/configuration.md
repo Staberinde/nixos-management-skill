@@ -23,8 +23,8 @@ Verification commands behave differently depending on the machine type. Refer to
 
 | Machine | Best verification method |
 |---|---|
-| NixOS host | `nixos-option <path>` or `man configuration.nix` |
-| macOS / Linux with Nix (no NixOS) | `nix eval` or `search.nixos.org/options` |
+| Any machine with Nix + the flake | `nix eval .#nixosConfigurations.<host>.config.<path>` |
+| NixOS host (fallback) | `nixos-option <path>` or `man configuration.nix` |
 | Any machine | `search.nixos.org/options` (always works) |
 
 **Save your NixOS host address for quick SSH verification:**
@@ -36,7 +36,14 @@ ssh root@nixos-host man configuration.nix | grep -A3 "PasswordAuthentication"
 
 ### Verifying options before use
 
-**Method 1: nixos-option (on NixOS host)**
+**Method 1: nix eval (flake-native; any machine with Nix)**
+```bash
+# From the flake directory — evaluates your actual config, incl. overrides
+nix eval .#nixosConfigurations.myhostname.config.services.openssh.settings
+nix eval .#nixosConfigurations.myhostname.options.services.openssh.settings.type.description
+```
+
+**Method 1b: nixos-option (on NixOS host; fallback)**
 ```bash
 # Check option exists and see its type, default, description
 nixos-option services.openssh.settings
@@ -49,13 +56,7 @@ nixos-option boot.loader.systemd-boot.configurationLimit
 - Select the correct channel (match your `nixpkgs.url`, e.g. `nixos-26.05`)
 - Search the option name — shows exact path, type, default, and since which version
 
-**Method 3: nix eval (on NixOS host or machine with nixpkgs)**
-```bash
-# Check if an option path exists in current nixpkgs
-nix eval --impure --expr '(import <nixpkgs/nixos> {}).options.services.openssh.settings'
-```
-
-**Method 4: NixOS source (any machine with internet)**
+**Method 3: NixOS source (any machine with internet)**
 ```bash
 # Find option definition in nixpkgs source
 gh search code "PasswordAuthentication" --repo NixOS/nixpkgs --extension nix

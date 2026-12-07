@@ -11,10 +11,10 @@
 ## nixos-rebuild Full Reference
 
 ```bash
-# Flake target syntax
+# Flake target syntax (preferred)
 nixos-rebuild <command> --flake .#hostname
 
-# Channel target syntax (legacy)
+# Channel target syntax (legacy — only for existing channel-based hosts)
 nixos-rebuild <command>
 ```
 
@@ -46,7 +46,7 @@ nixos-rebuild <command>
 ```bash
 # List generations
 nixos-rebuild list-generations
-# or
+# or (equivalent, works without nixos-rebuild)
 nix-env --list-generations -p /nix/var/nix/profiles/system
 
 # Roll back to previous generation

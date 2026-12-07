@@ -20,9 +20,10 @@
 # 4. Generate hardware config
 nixos-generate-config --root /mnt
 
-# 5. Edit /mnt/etc/nixos/configuration.nix
-# 6. Install
-nixos-install
+# 5. Write flake.nix + configuration.nix in /mnt/etc/nixos (git add them);
+#    see "Flake-based Installation Config Skeleton" below
+# 6. Install from the flake
+nixos-install --flake /mnt/etc/nixos#myhostname
 
 # 7. Set root password (if not declared)
 nixos-enter --root /mnt -c 'passwd root'

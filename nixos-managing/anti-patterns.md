@@ -56,8 +56,9 @@ environment.systemPackages = [ pkgs.vim pkgs.git pkgs.wget ];
 # WRONG — depends on NIX_PATH of the machine running the build
 import <nixpkgs> {}
 
-# RIGHT — flake input or pinned path
+# RIGHT — flake input (pinned in flake.lock)
 { pkgs, ... }: { ... }   # pkgs comes from nixosSystem's nixpkgs
+# standalone: nixpkgs.legacyPackages.${system} / inputs.nixpkgs.outPath
 ```
 
 ### `//` for nested updates — Shallow merge replaces entire subtree
@@ -189,10 +190,10 @@ nixos-rebuild switch --flake .#server --target-host root@server
 
 ```bash
 # WRONG — build host copies entire closure to target host
-nixos-rebuild switch --target-host root@server
+nixos-rebuild switch --flake .#server --target-host root@server
 
 # RIGHT — target fetches from binary cache directly
-nixos-rebuild switch --target-host root@server --use-substitutes
+nixos-rebuild switch --flake .#server --target-host root@server --use-substitutes
 ```
 
 ### Forgetting `git add` with flakes — New files silently ignored
@@ -212,7 +213,7 @@ nixos-rebuild build --flake .#newhost
 
 ```bash
 # WRONG — applying changes without previewing
-nixos-rebuild switch
+nixos-rebuild switch --flake .#hostname
 
 # RIGHT — preview first
 nixos-rebuild dry-activate --flake .#hostname
