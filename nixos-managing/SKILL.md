@@ -13,6 +13,7 @@ description: Use when managing NixOS systems — rebuilding, configuring, deploy
 | Install NixOS on new machine | [installation.md](installation.md) |
 | Build ISO / disk image / VM image | [image-building.md](image-building.md) |
 | Configure modules, flakes, packages, services | [configuration.md](configuration.md) |
+| Test / validate a flake before deploying (`nix flake check`, `checks`, NixOS VM tests, flake-parts, CI) | [testing.md](testing.md) |
 | Ephemeral root / wipe on boot / impermanence | [impermanence.md](impermanence.md) |
 | LUKS encryption / remote unlock (SSH, Tailscale) | [luks.md](luks.md) |
 | Health checks / Telegram (or webhook) alerts for filesystem, disk, SMART, services | [monitoring.md](monitoring.md) |

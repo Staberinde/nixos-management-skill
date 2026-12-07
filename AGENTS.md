@@ -7,6 +7,7 @@ This repository contains the **`nixos-managing`** skill — a structured set of 
 1. Treat `nixos-managing/SKILL.md` as the entry point — it contains a decision table pointing to the right reference file for the task.
 2. Load reference files on demand based on that table:
    - `configuration.md` — flakes, modules, packages, services, secrets
+   - `testing.md` — flake-native testing: `nix flake check`, `checks`, NixOS VM tests, flake-parts, CI
    - `vm-management.md` — `nixos-rebuild`, generations, rollback, remote deployment
    - `installation.md` — initial install, disko, hardware configuration
    - `image-building.md` — ISO, VM, disk images

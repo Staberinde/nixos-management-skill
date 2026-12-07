@@ -119,6 +119,7 @@ This is less ergonomic than a native skill loader, but it works everywhere.
 └── nixos-managing/            # The actual skill
     ├── SKILL.md               # Entry point — decision table
     ├── configuration.md       # Flakes, modules, packages, services, secrets
+    ├── testing.md             # Flake-native testing: checks, VM tests, flake-parts, CI
     ├── vm-management.md       # Rebuild, generations, rollback, remote deploy
     ├── installation.md        # disko, hardware config, first install
     ├── image-building.md      # ISO, VM, disk images
@@ -138,6 +139,7 @@ Only `nixos-managing/` contains the skill content. The rest is metadata (plugin 
 |---|---|
 | `SKILL.md` | Index, decision table, execution-context check — the agent always starts here |
 | `configuration.md` | Flakes, modules, packages, users, networking, secrets, overlays |
+| `testing.md` | Test layers for flakes: `nix flake check`, `checks` outputs, `nix-unit`, NixOS VM tests (`testers.runNixOSTest`), flake-parts (`perSystem`, `debug`, partitions), lock-file regression, CI |
 | `vm-management.md` | `nixos-rebuild`, generations, rollback, remote deployment (deploy-rs, colmena) |
 | `installation.md` | Installation, disko, hardware-configuration.nix, stateVersion |
 | `image-building.md` | ISO, VM images, QEMU, cross-arch builds |
